@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-app-deploy
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: go-app
+  template:
+    metadata:
+      labels:
+        app: go-app
+    spec:
+      containers:
+        - name: go-app
+          image: registry.cn-hangzhou.aliyuncs.com/myimages_guangzhou/my-go-app:v5
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              port: 3000
+              path: /ready
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              port: 3000
+              path: /health
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+      imagePullSecrets:
+        - name: regcred
+
+  strategy:
+    type: RollingUpdate #逐渐增加新版本的 pod，逐渐减少旧版本的 pod。      另一个参数Recreate: 在新版本的 pod 增加前，先将所有旧版本 pod 删除。
+    rollingUpdate:
+      maxSurge: 1 #最大峰值，用来指定可以创建的超出期望 Pod 个数的 Pod 数量。
+      maxUnavailable: 0 #最大不可用，用来指定更新过程中不可用的 Pod 的个数上限。

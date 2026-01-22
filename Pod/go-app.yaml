@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: go-app
+spec:
+  containers:
+    - name: go-app
+      image: registry.cn-hangzhou.aliyuncs.com/myimages_guangzhou/my-go-app:v5
+      imagePullPolicy: Always
+      env:
+        - name: DB_URL
+          valueFrom:
+            configMapKeyRef: #kubectl get configmap --all-namespace
+              name: go-app-config
+              key: DB_URL
+  imagePullSecrets:
+    - name: regcred
